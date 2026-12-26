@@ -1,39 +1,17 @@
-// SPDX-FileCopyrightText: 2026 Simon Dorrer and Harald Pretl
-// SPDX-License-Identifier: Apache-2.0 WITH SHL-2.1
-// Description: This file implements an N-bit up fft_64 with
-// synchronous reset & enable in SystemVerilog.
-
 `default_nettype none
 `ifndef __FFT_64__
 `define __FFT_64__
 
-module fft_64 #(
-  parameter int unsigned       CTR_BW  = 8,
-  parameter logic [CTR_BW-1:0] CTR_MAX = 2**CTR_BW - 1
-)(
-  input logic               clock_i,
-  input logic               reset_i,
-  input logic               enable_i,
-
-  output logic [CTR_BW-1:0] fft_64_value_o
+module fft_64 #(parameter WIDTH = 12)(
+    input logic clk, rst,
+    input logic signed [WIDTH-1:0] in_real, in_im,
+    output logic signed [WIDTH-1:0] out_real, out_im
 );
-
-  // Fft_64 implementation
-  always_ff @(posedge clock_i) begin
-    if (reset_i) begin
-      // Synchronous reset clears the fft_64 value
-      fft_64_value_o <= '0;
-    end else if (enable_i) begin
-      // Increment the fft_64 value by 1, wrap around at CTR_MAX
-      if (fft_64_value_o == CTR_MAX) begin
-        fft_64_value_o <= '0;
-      end else begin
-        fft_64_value_o <= fft_64_value_o + 1;
-      end
-    end
-  end
-
-endmodule // fft_64
+    logic signed [WIDTH-1:0] u1_out_real, u1_out_im, u2_out_real, u2_out_im;
+    sdf_unit #(64, WIDTH) u1(clk, rst, in_real, in_im, u1_out_real, u1_out_im);
+    sdf_unit #(16, WIDTH) u2(clk, rst, u1_out_real, u1_out_im, u2_out_real, u2_out_im);
+    sdf_unit #(4, WIDTH) u3(clk, rst, u2_out_real, u2_out_im, out_real, out_im);
+endmodule
 
 `endif
 `default_nettype wire

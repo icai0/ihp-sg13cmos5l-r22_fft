@@ -13,7 +13,6 @@
 // Default clock frequency for simulations and testbenches (Hz)
 `define CLK_FREQ_DEFAULT      50.0e6
 
-// Default upper bound (inclusive) of the fft_64 range: counts 0 .. FFT_64_MAX
-`define FFT_64_MAX_DEFAULT   255
+`define FFT_64_WIDTH 12
 
 `endif
