@@ -5,7 +5,7 @@
 module delay #(parameter REG_LENGTH = 32, WIDTH = 12)(
     input logic clk, rst,
     input logic signed [WIDTH-1:0] in_real, in_im,
-    output logic signed [WIDTH-1:0] out_real, out_im,
+    output logic signed [WIDTH-1:0] out_real, out_im
 );
     logic signed [WIDTH-1:0] real_reg [0:REG_LENGTH-1];
     logic signed [WIDTH-1:0] im_reg [0:REG_LENGTH-1];

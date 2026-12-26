@@ -12,8 +12,11 @@ module butterfly_unit_s2 #(parameter LENGTH = 32, WIDTH = 12)(
     logic signed [WIDTH-1:0] b_in1_real, b_in1_im, b_in2_real, b_in2_im, b_out1_real, b_out1_im, b_out2_real, b_out2_im;
     delay #(LENGTH / 2, WIDTH) d1(clk, rst, d_in_real, d_in_im, d_out_real, d_out_im);
     butterfly #(WIDTH) b1(b_in1_real, b_in1_im, b_in2_real, b_in2_im, b_out1_real, b_out1_im, b_out2_real, b_out2_im);
+    
     logic[5:0] exp;
-    twiddle #(WIDTH) t1(exp, t_in_real, t_in_im, t_out_real, t_out_im)
+    logic signed [WIDTH-1:0] t_in_real, t_in_im, t_out_real, t_out_im;
+    twiddle #(WIDTH) t1(exp, t_in_real, t_in_im, t_out_real, t_out_im);
+    
     logic k;
     localparam exp_factor = 64 / LENGTH / 2;
 
@@ -23,7 +26,7 @@ module butterfly_unit_s2 #(parameter LENGTH = 32, WIDTH = 12)(
             k <= 0;
         end else begin
             count <= count + 1;
-            k <= (count == {(WIDTH){1'b1}}) ? ~k : k;
+            k <= (count == ($clog2(LENGTH))'(LENGTH)) ? ~k : k;
         end
     end
 
@@ -34,7 +37,7 @@ module butterfly_unit_s2 #(parameter LENGTH = 32, WIDTH = 12)(
         b_in2_real = in_real;
         b_in2_im = in_im;
 
-        if(count < LENGTH / 2) begin
+        if(count < ($clog2(LENGTH))'(LENGTH / 2)) begin
             // delay holds input data
             d_in_real = in_real;
             d_in_im = in_im;
@@ -43,7 +46,7 @@ module butterfly_unit_s2 #(parameter LENGTH = 32, WIDTH = 12)(
             // multiply by twiddle factor
             // ~k because it will be on the next butterfly section when outputting the previous stored data
             // will be 0 when LENGTH = 2
-            exp = (~k + 2) * (count % (LENGTH / 2)) * exp_factor;
+            exp = (6'(~k) + 6'(2)) * 6'(count % (LENGTH / 2)) * 6'(exp_factor);
             t_in_real = d_out_real;
             t_in_im = d_out_im;
             // output from multiplication
@@ -64,7 +67,7 @@ module butterfly_unit_s2 #(parameter LENGTH = 32, WIDTH = 12)(
 
             // first half of butterfly
             // multiply by twiddle factor
-            exp = k * (count % (LENGTH / 2)) * exp_factor;
+            exp = 6'(k) * 6'(count % (LENGTH / 2)) * 6'(exp_factor);
             t_in_real = b_out1_real;
             t_in_im = b_out1_im;
             // output from multiplication

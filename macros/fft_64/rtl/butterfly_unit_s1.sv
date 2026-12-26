@@ -28,7 +28,7 @@ module butterfly_unit_s1 #(parameter LENGTH = 64, WIDTH = 12)(
         b_in2_real = in_real;
         b_in2_im = in_im;
         
-        if(count < LENGTH / 2) begin
+        if(count < ($clog2(LENGTH))'(LENGTH / 2)) begin
             // delay holds input data
             d_in_real = in_real;
             d_in_im = in_im;
@@ -45,7 +45,7 @@ module butterfly_unit_s1 #(parameter LENGTH = 64, WIDTH = 12)(
             // moved outside
 
             // delay holds second half of butterfly
-            if(count >= LENGTH / 4 * 3) begin
+            if(count >= ($clog2(LENGTH))'(LENGTH / 4 * 3)) begin
                 // multiply by -j
                 d_in_real = b_out2_im;
                 // prevent error in case b_out2_real is at minimum
