@@ -39,9 +39,9 @@ module butterfly #(parameter WIDTH = 12)(
     endfunction
 
     assign out1_real = saturate(sum_real_rnd);
-    assign out1_im = saturate(sum_im);
-    assign out2_real = saturate(diff_real);
-    assign out2_im = saturate(diff_im);
+    assign out1_im = saturate(sum_im_rnd);
+    assign out2_real = saturate(diff_real_rnd);
+    assign out2_im = saturate(diff_im_rnd);
 endmodule
 
 
